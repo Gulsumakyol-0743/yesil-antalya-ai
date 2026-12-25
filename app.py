@@ -132,6 +132,11 @@ def money(value):
 init_db()
 settings = get_settings()
 st.set_page_config(page_title="PEYZAJ BAKIM TAKVİMİ", page_icon="🌿", layout="wide")
+try:
+    PUBLIC_DEMO = str(st.secrets.get("public_demo", "true")).strip().lower() not in {"false", "0", "no"}
+except Exception:
+    # Keep an online deployment safe even when no Streamlit secret is configured.
+    PUBLIC_DEMO = True
 st.markdown("""
 <style>
 .stApp {background:linear-gradient(135deg,#f4faf5,#f5f8f4 56%,#fff8ed);}
@@ -146,6 +151,8 @@ div[data-testid="stMetricLabel"] {font-size:.88rem !important;}
 </style>
 """, unsafe_allow_html=True)
 st.markdown('<div class="hero"><h1>🌿 PEYZAJ BAKIM TAKVİMİ</h1><p>Peyzaj bakımını planla, tahmini maliyeti gör, uygun zamanı seç.</p></div>', unsafe_allow_html=True)
+if PUBLIC_DEMO:
+    st.info("Herkese açık tanıtım demosu: takvim ve tahmini fiyatları inceleyebilirsiniz. Gerçek randevu gönderimi kapalıdır; kişisel bilgi girmeyin.")
 
 # Antalya icin ornek yillik bakim takvimi. Yatay kartlar fareyle gezilince
 # aylik gorevleri acar; kis ve yaz kartlarinda mevsim animasyonu bulunur.
@@ -294,14 +301,16 @@ with customer_tab:
         st.divider()
         st.subheader("Kişisel bilgiler")
         with st.form("booking_form", clear_on_submit=True):
-            name = st.text_input("Ad soyad")
-            phone = st.text_input("Telefon", placeholder="05XX XXX XX XX")
-            address = st.text_input("Açık adres")
-            photo = st.file_uploader("Alan fotoğrafı ekle (isteğe bağlı)", type=["jpg", "jpeg", "png", "webp"])
+            name = st.text_input("Ad soyad", disabled=PUBLIC_DEMO)
+            phone = st.text_input("Telefon", placeholder="05XX XXX XX XX", disabled=PUBLIC_DEMO)
+            address = st.text_input("Açık adres", disabled=PUBLIC_DEMO)
+            photo = st.file_uploader("Alan fotoğrafı ekle (isteğe bağlı)", type=["jpg", "jpeg", "png", "webp"], disabled=PUBLIC_DEMO)
             st.markdown("**Hizmet şartları taslağı:** Nihai kapsam ve bedel saha incelemesiyle netleştirilir.")
-            contract_ok = st.checkbox("Hizmet şartlarını okudum ve kabul ediyorum.")
-            privacy_ok = st.checkbox("İletişim bilgilerimin randevu talebim için yerel prototipte saklanmasını kabul ediyorum.")
-            submitted = st.form_submit_button("Randevu talebi gönder", type="primary", use_container_width=True)
+            contract_ok = st.checkbox("Hizmet şartlarını okudum ve kabul ediyorum.", disabled=PUBLIC_DEMO)
+            privacy_ok = st.checkbox("İletişim bilgilerimin randevu talebim için yerel prototipte saklanmasını kabul ediyorum.", disabled=PUBLIC_DEMO)
+            submitted = st.form_submit_button("Randevu talebi gönder", type="primary", use_container_width=True, disabled=PUBLIC_DEMO)
+        if PUBLIC_DEMO:
+            st.caption("Tanıtım modunda kişisel bilgi alınmaz ve randevu kaydedilmez.")
         if submitted:
             if not name.strip() or not phone.strip() or not address.strip() or not neighborhood.strip():
                 st.error("Ad soyad, telefon, mahalle ve adres alanlarını doldur.")
@@ -335,7 +344,7 @@ with customer_tab:
 with business_tab:
     st.subheader("Randevu talepleri")
     with connect() as con:
-        records = con.execute("SELECT * FROM bookings ORDER BY booking_date,start_time").fetchall()
+        records = [] if PUBLIC_DEMO else con.execute("SELECT * FROM bookings ORDER BY booking_date,start_time").fetchall()
     statuses = ["Yeni talep", "Onaylandı", "Tamamlandı", "Reddedildi", "İptal edildi"]
     if not records:
         st.info("Henüz talep yok. Müşteri formu gönderildiğinde burada görünür.")
@@ -385,12 +394,12 @@ with settings_tab:
     st.markdown('<div class="note">Buradaki başlangıç değerleri örnektir. Kendi güncel ücret ve malzeme fiyatlarınızı girip kaydedin; müşteri tahmini buna göre hesaplanır.</div>', unsafe_allow_html=True)
     with st.form("price_settings"):
         c1, c2 = st.columns(2)
-        hourly = c1.number_input("Kişi başı saatlik işçilik (TL)", min_value=0.0, value=float(settings["hourly_rate"]), step=50.0)
-        travel = c1.number_input("Randevu başı yol gideri (TL)", min_value=0.0, value=float(settings["travel_fee"]), step=50.0)
-        meal = c2.number_input("Kişi başı yemek gideri (TL)", min_value=0.0, value=float(settings["meal_per_worker"]), step=25.0)
-        max_crew = c2.number_input("Bir ekipte en fazla çalışan", min_value=1, max_value=20, value=int(settings["max_crew"]), step=1)
+        hourly = c1.number_input("Kişi başı saatlik işçilik (TL)", min_value=0.0, value=float(settings["hourly_rate"]), step=50.0, disabled=PUBLIC_DEMO)
+        travel = c1.number_input("Randevu başı yol gideri (TL)", min_value=0.0, value=float(settings["travel_fee"]), step=50.0, disabled=PUBLIC_DEMO)
+        meal = c2.number_input("Kişi başı yemek gideri (TL)", min_value=0.0, value=float(settings["meal_per_worker"]), step=25.0, disabled=PUBLIC_DEMO)
+        max_crew = c2.number_input("Bir ekipte en fazla çalışan", min_value=1, max_value=20, value=int(settings["max_crew"]), step=1, disabled=PUBLIC_DEMO)
         st.caption("Hizmet başına tahmini çalışma hızı ve m² başı malzeme bedeli şu an kod içindeki örnek değerlerdir; gerçek kullanımdan önce düzenlenmelidir.")
-        if st.form_submit_button("💾 Fiyat ayarlarını kaydet", type="primary"):
+        if st.form_submit_button("💾 Fiyat ayarlarını kaydet", type="primary", disabled=PUBLIC_DEMO):
             save_settings({"hourly_rate": hourly, "travel_fee": travel, "meal_per_worker": meal, "max_crew": float(max_crew)})
             st.success("Ayarlar kaydedildi. Sayfa yeni değerlerle güncellendi.")
             st.rerun()

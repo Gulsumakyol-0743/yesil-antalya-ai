@@ -20,6 +20,10 @@ python -m streamlit run app.py
 - Tamamlanan iş için sonrasındaki fotoğrafı ekleme
 - Görsel AI bölümünde planlanan özellik ve mevcut durum açıklaması
 
+## Herkese açık demo
+
+Uygulama, telefon veya tarayıcıdan sunum amacıyla açılabilsin diye varsayılan olarak güvenli tanıtım modunda çalışır. Bu modda takvim ve tahmini fiyat incelenebilir; randevu formu, talep kayıtları ve fiyat düzenleme kapalıdır. Kişisel bilgi alınmaz. Gerçek randevu toplamak için uygulamayı özel erişimli, kalıcı ve korumalı bir sunucuya taşımak gerekir.
+
 ## AI kapsamı
 
 AI araçları geliştirme sürecinde fikirleri netleştirmek, Python/Streamlit kodunu üretip düzenlemek ve hataları gidermek için kullanıldı. Uygulamanın çalışan randevu ve fiyat hesapları kural tabanlıdır. Fotoğraftan AI analizi ve bakım sonrası konsept görsel üretimi şu an etkin değildir; ücretli bir görsel AI servisi gerektirir.
@@ -27,6 +31,6 @@ AI araçları geliştirme sürecinde fikirleri netleştirmek, Python/Streamlit k
 ## Önemli notlar
 
 - Fiyat ve iş verimliliği değerleri örnektir; gerçek müşteriye teklif vermeden önce düzenlenmelidir.
-- Randevu kayıtları ve yüklenen fotoğraflar bu bilgisayardaki yerel dosyalarda saklanır. Uygulama internete açılırsa kişisel veriler için güvenli sunucu, erişim kontrolü ve uygun aydınlatma/onay süreçleri gerekir.
+- Tanıtım modu dışında randevu kayıtları ve yüklenen fotoğraflar yerel dosyalarda saklanır. Gerçek müşteri kullanımı için kalıcı güvenli sunucu, erişim kontrolü ve uygun aydınlatma/onay süreçleri gerekir.
 - SMS/e-posta bildirimi gönderilmez; talepler işletme ekranında görünür.
 - `bakim_takvimi.sqlite3`, `uploads/` ve `.venv/` Git'e eklenmemelidir.
