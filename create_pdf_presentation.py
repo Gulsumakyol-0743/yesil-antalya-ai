@@ -7,7 +7,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import FancyBboxPatch, Rectangle, Circle
 
 ROOT = Path(__file__).resolve().parent
-OUT = ROOT / "AI_Destekli_Peyzaj_Bakim_Takvimi_Prototipi.pdf"
+OUT = ROOT / "AI_Destekli_Peyzaj_Bakim_Takvimi_Prototipi_Guncel.pdf"
 ASSETS = ROOT / "presentation_assets"
 GREEN = "#124D3A"
 LEAF = "#2F875B"
@@ -66,9 +66,9 @@ with PdfPages(OUT) as pdf:
 
     # 2 — Goal and user journey
     fig, ax = page("Projenin hedefi", "Peyzaj bakım hizmeti arayan kişinin uygun günü ve yaklaşık maliyeti kolayca görmesi.", n=2)
-    card(ax, .055, .48, .27, .29, "1 · Bakımı seç", "Budama, çim bakımı, ilaçlama veya genel bakım türü seçilir; alan m² olarak girilir.")
-    card(ax, .365, .48, .27, .29, "2 · Takvimden ilerle", "Aylar yatay kaydırılır. Bir gün seçilince o güne uygun başlangıç saatleri gösterilir.", color=PALE, accent=GOLD)
-    card(ax, .675, .48, .27, .29, "3 · Talep oluştur", "Yaklaşık ücret, ekip ve süre görülür. Müşteri iletişim bilgilerini ve isterse bahçe fotoğrafını ekler.")
+    card(ax, .055, .48, .27, .29, "1 · Bakımı seç", "Budama, çim bakımı,\nilaçlama veya genel bakım\nseçilir; alan m² olarak girilir.", body_size=10.5)
+    card(ax, .365, .48, .27, .29, "2 · Takvimden ilerle", "Aylar yatay kaydırılır.\nGün seçilince o günün uygun\nbaşlangıç saatleri görünür.", color=PALE, accent=GOLD, body_size=10.5)
+    card(ax, .675, .48, .27, .29, "3 · Talep oluştur", "Yaklaşık ücret, ekip ve süre\ngörülür. Müşteri iletişim\nbilgilerini ve isterse bahçe\nfotoğrafını ekler.", body_size=10.5)
     ax.text(.06, .34, "Randevu saatleri", fontsize=12.5, weight="bold", color=GREEN)
     ax.text(.06, .28, "Hafta içi 08.00–17.00   ·   Cumartesi 10.00–18.00   ·   Pazar 13.00–18.00", fontsize=12, color=INK)
     ax.text(.06, .18, "Farklı saat isteyen müşteri telefonla iletişim kurabilir.", fontsize=11, color=MUTED)
